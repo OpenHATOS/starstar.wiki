@@ -1,5 +1,7 @@
 # Interim Slicing and Thumbnails Implementation Plan
 
+> Status: done (2026-12-11). Commits on `main` through 8a5b7a9; thumbnails backfilled into the MK4S and MINI cube files.
+
 > Source of truth: this wiki page (by decision, the interim plan lives only in the wiki). Part of the [[Slicer]] project; do this milestone **before** [[Slicer-Plan-M0-Conformance-Harness]].
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (decided for this project) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -72,10 +74,10 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
 **Interfaces:**
 - Produces: `pub enum Format { Stl, Step }` with `Format::from_path(&Path) -> Result<Format, ModelError>`; `pub enum ModelError`; `pub struct Vertex { pub position: [f32;3], pub normal: [f32;3], pub color: [f32;3] }` (keeps `bytemuck::Pod`); `pub struct Mesh { pub vertices: Vec<Vertex>, pub skipped_faces: Vec<String> }`; `pub fn load(file: File, format: Format) -> Result<Mesh, ModelError>`; `pub fn load_path(path: &Path) -> Result<Mesh, ModelError>`. Visibility changes from `pub(crate)` to `pub`; behavior unchanged.
 
-- [ ] **Step 1:** `git mv` the two files, add `load_path`, make items `pub`, add the crate to the workspace; point `crates/gui` at it.
-- [ ] **Step 2:** Run `cargo test -p starstar-printfile -p starstar-gui`. Expected: the moved tests pass in the new crate and gui still builds and passes.
-- [ ] **Step 3:** Add test `load_path_reads_cube_stl` (`prints/cube-12mm/cube-12mm.stl` → non-empty `vertices`, multiple of 3). Run: PASS.
-- [ ] **Step 4: Commit** `refactor: move model loading into starstar-printfile`.
+- [x] **Step 1:** `git mv` the two files, add `load_path`, make items `pub`, add the crate to the workspace; point `crates/gui` at it.
+- [x] **Step 2:** Run `cargo test -p starstar-printfile -p starstar-gui`. Expected: the moved tests pass in the new crate and gui still builds and passes.
+- [x] **Step 3:** Add test `load_path_reads_cube_stl` (`prints/cube-12mm/cube-12mm.stl` → non-empty `vertices`, multiple of 3). Run: PASS.
+- [x] **Step 4: Commit** `refactor: move model loading into starstar-printfile`.
 
 ### Task 2: Thumbnail specs, renderer and encoders
 
@@ -84,11 +86,11 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
 **Interfaces:**
 - Produces: `pub enum ImageFormat { Png, Jpg, Qoi }`; `pub struct ThumbnailSpec { pub width: u16, pub height: u16, pub format: ImageFormat }`; `pub fn parse_specs(value: &str) -> Result<Vec<ThumbnailSpec>, SpecError>` (comma-separated `WxH/FMT`, case-insensitive format, whitespace ignored, empty string → empty vec); `pub fn render(mesh: &Mesh, width: u16, height: u16, color: [u8;3]) -> image::RgbaImage`; `pub struct Thumbnail { pub spec: ThumbnailSpec, pub data: Vec<u8> }`; `pub fn make_thumbnails(mesh: &Mesh, specs: &[ThumbnailSpec], color: [u8;3]) -> Result<Vec<Thumbnail>, EncodeError>`; `pub fn parse_color(value: &str) -> Option<[u8;3]>` (`#RRGGBB`, first entry of a `;`-separated list).
 
-- [ ] **Step 1: Write failing tests:** `parses_mk4_specs` (the MK4 string → 4 specs in order with formats `Qoi,Qoi,Qoi,Png`); `rejects_bad_spec` (`16x/QOI` → `Err`); `empty_spec_is_empty`; `cube_thumbnail_has_object_in_center_and_clear_corners` (cube STL, 313×173: center pixel alpha 255, all four corner pixels alpha 0); `render_is_deterministic` (two renders, equal bytes); `encodes_each_format` (PNG starts `\x89PNG`, QOI starts `qoif`, JPG starts `\xFF\xD8`; decoded dimensions match the spec); `parse_color_reads_first_entry` (`"#FF8000;#000000"` → `[255,128,0]`); `large_mesh_renders_quickly` (`#[ignore]` in debug; 200k generated triangles at 480×240 under 2 s with `--release`).
-- [ ] **Step 2:** Run `cargo test -p starstar-printfile thumbnail render` — FAIL.
-- [ ] **Step 3: Implement.** Rasterizer: transform vertices with the fixed camera from Global Constraints, fit the projected bounding box with a 5% margin, scanline/edge-function fill with an `f32` z-buffer, flat Lambert shading per triangle.
-- [ ] **Step 4:** Run — PASS.
-- [ ] **Step 5: Commit** `feat(printfile): render and encode G-code thumbnails`.
+- [x] **Step 1: Write failing tests:** `parses_mk4_specs` (the MK4 string → 4 specs in order with formats `Qoi,Qoi,Qoi,Png`); `rejects_bad_spec` (`16x/QOI` → `Err`); `empty_spec_is_empty`; `cube_thumbnail_has_object_in_center_and_clear_corners` (cube STL, 313×173: center pixel alpha 255, all four corner pixels alpha 0); `render_is_deterministic` (two renders, equal bytes); `encodes_each_format` (PNG starts `\x89PNG`, QOI starts `qoif`, JPG starts `\xFF\xD8`; decoded dimensions match the spec); `parse_color_reads_first_entry` (`"#FF8000;#000000"` → `[255,128,0]`); `large_mesh_renders_quickly` (`#[ignore]` in debug; 200k generated triangles at 480×240 under 2 s with `--release`).
+- [x] **Step 2:** Run `cargo test -p starstar-printfile thumbnail render` — FAIL.
+- [x] **Step 3: Implement.** Rasterizer: transform vertices with the fixed camera from Global Constraints, fit the projected bounding box with a 5% margin, scanline/edge-function fill with an `f32` z-buffer, flat Lambert shading per triangle.
+- [x] **Step 4:** Run — PASS.
+- [x] **Step 5: Commit** `feat(printfile): render and encode G-code thumbnails`.
 
 ### Task 3: Thumbnail insertion for binary and ASCII G-code
 
@@ -97,7 +99,7 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
 **Interfaces:**
 - Produces: `pub fn config_value(file: &[u8], key: &str) -> Option<String>` in each module (bgcode: search printer and slicer metadata blocks, decompressing deflate; lines `key=value` or `key = value`; ascii: the `; key = value` lines in the trailing config block); `pub fn insert_thumbnails(file: &[u8], thumbs: &[Thumbnail]) -> Result<Vec<u8>, InsertError>` in each module; `pub fn has_thumbnails(file: &[u8]) -> bool` in each module; `pub enum PrintFileKind { Bgcode, Gcode }` with `pub fn detect(file: &[u8]) -> Option<PrintFileKind>` (`GCDE` magic → Bgcode; starts with `;` → Gcode) in `lib.rs`.
 
-- [ ] **Step 1: Write failing tests** against `prints/cube-12mm/*.bgcode` and a small hand-written ASCII fixture `crates/printfile/tests/fixtures/cube-head-tail.gcode` (header, two layers, a config block containing `; thumbnails = 16x16/QOI, 380x285/PNG`):
+- [x] **Step 1: Write failing tests** against `prints/cube-12mm/*.bgcode` and a small hand-written ASCII fixture `crates/printfile/tests/fixtures/cube-head-tail.gcode` (header, two layers, a config block containing `; thumbnails = 16x16/QOI, 380x285/PNG`):
   - `reads_thumbnails_key_from_bgcode` (MK4S file → the MK4 spec string or that printer's value);
   - `mk4s_has_no_thumbnails_then_has_them` (`has_thumbnails` false; insert 4 → true; `crates/api` parser's `parse_file` on the result returns a PNG preview — call it through a dev-dependency on `starstar-api` or copy its check into the test);
   - `insert_keeps_gcode_blocks_identical` (every block of type 1 is byte-identical before and after);
@@ -105,10 +107,10 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
   - `crc_valid_after_insert` (every block's CRC32 checks);
   - `truncated_bgcode_is_error` (cut the file at 1000 bytes → `Err`);
   - ASCII: `ascii_insert_after_header_blank_line`, `ascii_lines_at_most_80_chars`, `ascii_replaces_existing_blocks`.
-- [ ] **Step 2:** Run — FAIL.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4:** Run — PASS.
-- [ ] **Step 5: Commit** `feat(printfile): insert thumbnails into bgcode and gcode`.
+- [x] **Step 2:** Run — FAIL.
+- [x] **Step 3: Implement.**
+- [x] **Step 4:** Run — PASS.
+- [x] **Step 5: Commit** `feat(printfile): insert thumbnails into bgcode and gcode`.
 
 ### Task 4: `starstar slice` in the CLI
 
@@ -126,18 +128,18 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
   - Exit codes: PrusaSlicer non-zero → 1 with its stderr; missing output → 1 with `PrusaSlicer reported success but <path> does not exist`; bad `--set` → 2.
   - After slicing, unless `--no-thumbnails` or the model is 3MF: read `thumbnails` and `filament_colour` from the output, render from the model, insert, write the file. Print one summary line: printer, print, filament, PrusaSlicer version, estimated time, filament grams, thumbnails added.
 
-- [ ] **Step 1: Write failing unit tests** (no PrusaSlicer needed): `alias_resolution` (`mk4`, `mk4s`, `mini`, passthrough); `set_pairs_written_as_ini` (`start_gcode=a\nb` with a real newline → escaped); `bad_set_is_usage_error` (`--set novalue` → exit 2); `copy_datadir_copies_presets` (tempdir tree with `vendor/x.ini`, `print/p.ini`, `cache/big` → only the first two copied); `discover_prefers_flag_then_env` (fake executables in a tempdir PATH); `missing_output_is_error` (fake `prusa-slicer` script that prints "Slicing result exported" and exits 0 → exit 1 with the path).
-- [ ] **Step 2: Write failing `#[ignore = "needs PrusaSlicer"]` tests:** `slices_cube_for_mk4_with_thumbnails` (`prints/cube-12mm/cube-12mm.stl --printer mk4` → `.bgcode` with 4 thumbnail blocks and `printer_model` `MK4IS`); `slices_ascii_for_mini` (`--printer mini --ascii` → ASCII file containing `; thumbnail_QOI begin` or `; thumbnail begin` per the MINI's `thumbnails` value); `profiles_lists_speed_profile` (`slice profiles --printer mk4` contains `0.20mm SPEED @MK4IS 0.4`).
-- [ ] **Step 3:** Run — FAIL. **Step 4: Implement.** **Step 5:** Run unit and ignored tests — PASS.
-- [ ] **Step 6:** Update `skills/starstar/SKILL.md` and `references/commands.md` (command, flags, aliases, exit codes, the `/tmp` note). **Commit** `feat(cli): slice models with the local PrusaSlicer`.
+- [x] **Step 1: Write failing unit tests** (no PrusaSlicer needed): `alias_resolution` (`mk4`, `mk4s`, `mini`, passthrough); `set_pairs_written_as_ini` (`start_gcode=a\nb` with a real newline → escaped); `bad_set_is_usage_error` (`--set novalue` → exit 2); `copy_datadir_copies_presets` (tempdir tree with `vendor/x.ini`, `print/p.ini`, `cache/big` → only the first two copied); `discover_prefers_flag_then_env` (fake executables in a tempdir PATH); `missing_output_is_error` (fake `prusa-slicer` script that prints "Slicing result exported" and exits 0 → exit 1 with the path).
+- [x] **Step 2: Write failing `#[ignore = "needs PrusaSlicer"]` tests:** `slices_cube_for_mk4_with_thumbnails` (`prints/cube-12mm/cube-12mm.stl --printer mk4` → `.bgcode` with 4 thumbnail blocks and `printer_model` `MK4IS`); `slices_ascii_for_mini` (`--printer mini --ascii` → ASCII file containing `; thumbnail_QOI begin` or `; thumbnail begin` per the MINI's `thumbnails` value); `profiles_lists_speed_profile` (`slice profiles --printer mk4` contains `0.20mm SPEED @MK4IS 0.4`).
+- [x] **Step 3:** Run — FAIL. **Step 4: Implement.** **Step 5:** Run unit and ignored tests — PASS.
+- [x] **Step 6:** Update `skills/starstar/SKILL.md` and `references/commands.md` (command, flags, aliases, exit codes, the `/tmp` note). **Commit** `feat(cli): slice models with the local PrusaSlicer`.
 
 ### Task 5: `--upload` from `starstar slice`
 
 **Files:** Modify `commands/slice.rs`, `commands/part.rs`; skill docs.
 
-- [ ] **Step 1: Write failing test** in `crates/cli/tests/cli_part.rs` style with the fake API: `slice_upload_calls_part_upload` — with a fake `prusa-slicer` that writes a fixture `.bgcode`, `starstar slice m.stl --printer mk4 --upload widget --setup default` sends one upload to `/api/parts/{id}/files` with role `slice` and the setup name, and the uploaded bytes contain thumbnail blocks.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement with `upload_file`. **Step 4:** PASS.
-- [ ] **Step 5:** Update skill docs. **Commit** `feat(cli): upload a fresh slice to a part`.
+- [x] **Step 1: Write failing test** in `crates/cli/tests/cli_part.rs` style with the fake API: `slice_upload_calls_part_upload` — with a fake `prusa-slicer` that writes a fixture `.bgcode`, `starstar slice m.stl --printer mk4 --upload widget --setup default` sends one upload to `/api/parts/{id}/files` with role `slice` and the setup name, and the uploaded bytes contain thumbnail blocks.
+- [x] **Step 2:** FAIL. **Step 3:** Implement with `upload_file`. **Step 4:** PASS.
+- [x] **Step 5:** Update skill docs. **Commit** `feat(cli): upload a fresh slice to a part`.
 
 ### Task 6: Thumbnails in the API: upload hook and backfill
 
@@ -150,16 +152,16 @@ Modify: `Cargo.toml` (member, workspace deps), `crates/gui/Cargo.toml` and `src/
   - `POST /api/files/{id}/thumbnails` (Operator): for an existing slice without thumbnails, store a replacement slice with thumbnails in the same setup revision through the existing replace path (`superseded_by` on the old file); `200` with the new `PartFile`; `409` with the reason for any skip.
   - CLI: `starstar part thumbnails <FILE_ID>` and `starstar part thumbnails --part <PART> --all` (every current slice without a preview; prints one line per file: added or skipped with reason).
   - MCP: tool `part_add_thumbnails { file_id }`, Operator, not read-only, idempotent hint false.
-- [ ] **Step 1: Write failing tests** in `crates/api/tests/parts_files.rs` style: `upload_adds_thumbnails_when_model_has_stl` (part with model revision holding `cube-12mm.stl`, setup revision, upload `cube-12mm.MK4S.bgcode` → stored file has thumbnail blocks, `has_preview` true, note set, response `thumbnails_added`); `upload_keeps_bytes_without_source_model` (no source → bytes unchanged, `thumbnails_skipped` = `no source model`); `upload_keeps_corrupt_bgcode` (truncated file → stored unchanged, upload 201); `backfill_creates_replacement` (old file gets `superseded_by`, new file has preview); `backfill_conflict_when_already_has` (MK4 cube file → 409); `backfill_requires_operator` (viewer → 403); `backfill_prefers_stl_over_step` (revision with both: STL used, asserted through a render-call counter or by checking the skipped STEP path); MCP: `part_add_thumbnails_listed_for_operator_not_viewer`. CLI: `part_thumbnails_all_reports_each_file` with the fake API.
-- [ ] **Step 2:** FAIL. **Step 3: Implement.** **Step 4:** PASS.
-- [ ] **Step 5:** Update `skills/starstar/references/commands.md` and `references/mcp.md`; **Commit** `feat: add thumbnails to library slices`.
+- [x] **Step 1: Write failing tests** in `crates/api/tests/parts_files.rs` style: `upload_adds_thumbnails_when_model_has_stl` (part with model revision holding `cube-12mm.stl`, setup revision, upload `cube-12mm.MK4S.bgcode` → stored file has thumbnail blocks, `has_preview` true, note set, response `thumbnails_added`); `upload_keeps_bytes_without_source_model` (no source → bytes unchanged, `thumbnails_skipped` = `no source model`); `upload_keeps_corrupt_bgcode` (truncated file → stored unchanged, upload 201); `backfill_creates_replacement` (old file gets `superseded_by`, new file has preview); `backfill_conflict_when_already_has` (MK4 cube file → 409); `backfill_requires_operator` (viewer → 403); `backfill_prefers_stl_over_step` (revision with both: STL used, asserted through a render-call counter or by checking the skipped STEP path); MCP: `part_add_thumbnails_listed_for_operator_not_viewer`. CLI: `part_thumbnails_all_reports_each_file` with the fake API.
+- [x] **Step 2:** FAIL. **Step 3: Implement.** **Step 4:** PASS.
+- [x] **Step 5:** Update `skills/starstar/references/commands.md` and `references/mcp.md`; **Commit** `feat: add thumbnails to library slices`.
 
 ### Task 7: Docs, backfill of the repo's own files, and the wiki
 
-- [ ] **Step 1:** Add `crates/printfile/examples/add-thumbnails.rs` (`cargo run -p starstar-printfile --example add-thumbnails -- <model> <print file>`), run it on `prints/cube-12mm/cube-12mm.MK4S.bgcode` and `.MINI.bgcode` with `cube-12mm.stl`, and commit the updated files; update `prints/cube-12mm/README.md` (remove the "MK4S and MINI files still have no thumbnails" note).
-- [ ] **Step 2:** Update `README.md` (slicing section: needs PrusaSlicer installed and its Configuration Wizard run once) and `docs/README.md` (link the slicer handoff).
-- [ ] **Step 3:** Run the full verification suite; then `starstar slice prints/cube-12mm/cube-12mm.stl --printer mk4 -o target/cube.bgcode` by hand and confirm the summary line and 4 thumbnails.
-- [ ] **Step 4:** Commit `docs: describe slicing and thumbnails`. Close the interim issues and milestone on GitHub; tick this page's boxes on the wiki.
+- [x] **Step 1:** Add `crates/printfile/examples/add-thumbnails.rs` (`cargo run -p starstar-printfile --example add-thumbnails -- <model> <print file>`), run it on `prints/cube-12mm/cube-12mm.MK4S.bgcode` and `.MINI.bgcode` with `cube-12mm.stl`, and commit the updated files; update `prints/cube-12mm/README.md` (remove the "MK4S and MINI files still have no thumbnails" note).
+- [x] **Step 2:** Update `README.md` (slicing section: needs PrusaSlicer installed and its Configuration Wizard run once) and `docs/README.md` (link the slicer handoff).
+- [x] **Step 3:** Run the full verification suite; then `starstar slice prints/cube-12mm/cube-12mm.stl --printer mk4 -o target/cube.bgcode` by hand and confirm the summary line and 4 thumbnails.
+- [x] **Step 4:** Commit `docs: describe slicing and thumbnails`. Close the interim issues and milestone on GitHub; tick this page's boxes on the wiki.
 
 ## Exit criteria
 
