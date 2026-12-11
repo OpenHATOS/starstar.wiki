@@ -10,6 +10,7 @@ Tracking epic: [#1](https://github.com/OpenHATOS/starstar/issues/1). Issues carr
 |---|---|
 | [[Slicer-Research-Native-Characterization]] | Determinism experiments, source size, bit-exactness hazards |
 | [[Slicer-Design]] | Definition of done, scope, crates, porting rules, corpus, milestones, risks |
+| [[Slicer-Plan-Interim-Slice-And-Thumbnails]] | Interim milestone I0 (do first): `starstar slice` with the local PrusaSlicer, thumbnails in CLI and API. Lives only in the wiki |
 | [[Slicer-Plan-M0-Conformance-Harness]] | Detailed test-first plan for milestone 0 |
 | [[Research-PrusaSlicer-Rust-Crate-2026-11-27]] | Earlier research (wrap the PrusaSlicer CLI); superseded for the engine, still valid for profiles, bgcode and thumbnails |
 
@@ -19,6 +20,7 @@ Each milestone's detailed plan is written when the milestone before it is done.
 
 | # | Milestone | Meta-issue | GitHub milestone | Work issues |
 |---|---|---|---|---|
+| I0 | Interim slicing and thumbnails (first) | [#70](https://github.com/OpenHATOS/starstar/issues/70) | [milestone](https://github.com/OpenHATOS/starstar/milestone/12) | 7 |
 | M0 | Conformance harness | [#2](https://github.com/OpenHATOS/starstar/issues/2) | [milestone](https://github.com/OpenHATOS/starstar/milestone/1) | 8 |
 | M0b | Kernel oracle and numerics | [#11](https://github.com/OpenHATOS/starstar/issues/11) | [milestone](https://github.com/OpenHATOS/starstar/milestone/2) | 3 |
 | M1 | Config and profiles | [#15](https://github.com/OpenHATOS/starstar/issues/15) | [milestone](https://github.com/OpenHATOS/starstar/milestone/3) | 5 |
@@ -29,4 +31,6 @@ Each milestone's detailed plan is written when the milestone before it is done.
 | M6 | Full FFF feature set | [#43](https://github.com/OpenHATOS/starstar/issues/43) | [milestone](https://github.com/OpenHATOS/starstar/milestone/8) | 10 |
 | M7 | Placement, multiple objects and 3MF | [#54](https://github.com/OpenHATOS/starstar/issues/54) | [milestone](https://github.com/OpenHATOS/starstar/milestone/9) | 3 |
 | M8 | Supports | [#58](https://github.com/OpenHATOS/starstar/issues/58) | [milestone](https://github.com/OpenHATOS/starstar/milestone/10) | 2 |
-| M9 | Binary G-code and integration | [#61](https://github.com/OpenHATOS/starstar/issues/61) | [milestone](https://github.com/OpenHATOS/starstar/milestone/11) | 4 |
+| M9 | Binary G-code and integration | [#61](https://github.com/OpenHATOS/starstar/issues/61) | [milestone](https://github.com/OpenHATOS/starstar/milestone/11) | 5 |
+
+Decisions made on 2026-12-11 are in the [[Slicer-Design#decisions-log|design's decisions log]]. Dev agents start from `docs/slicer-handoff.md` in the repository.
