@@ -9,6 +9,7 @@
 - [[Slicer-Research-Native-Characterization]]
 - [[Slicer-Plan-Interim-Slice-And-Thumbnails]]
 - [[Slicer-Plan-M0-Conformance-Harness]]
+- [[Slicer-Plan-M1-Config-And-Profiles]]
 - [[Research-PrusaSlicer-Rust-Crate-2026-11-27]]
 
 **Printer connect**

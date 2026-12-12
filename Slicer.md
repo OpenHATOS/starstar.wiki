@@ -12,6 +12,7 @@ Tracking epic: [#1](https://github.com/OpenHATOS/starstar/issues/1). Issues carr
 | [[Slicer-Design]] | Definition of done, scope, crates, porting rules, corpus, milestones, risks |
 | [[Slicer-Plan-Interim-Slice-And-Thumbnails]] | Interim milestone I0 (do first): `starstar slice` with the local PrusaSlicer, thumbnails in CLI and API. Lives only in the wiki |
 | [[Slicer-Plan-M0-Conformance-Harness]] | Detailed test-first plan for milestone 0 |
+| [[Slicer-Plan-M1-Config-And-Profiles]] | Detailed test-first plan for milestone 1 |
 | [[Research-PrusaSlicer-Rust-Crate-2026-11-27]] | Earlier research (wrap the PrusaSlicer CLI); superseded for the engine, still valid for profiles, bgcode and thumbnails |
 
 ## Milestones
