@@ -1,6 +1,11 @@
 # M1 plan: config and profiles
 
-> Status: in progress. Source of truth for the M1 test-first plan.
+> Status: done. Source of truth for the M1 test-first plan.
+>
+> Gate evidence: every corpus flat file matches the reference `--save` byte
+> for byte, the trailing `prusaslicer_config` block matches the reference
+> golden, and the Flatpak compatibility gate covers every corpus printer
+> (including MK4S HF0.4 and MINI IS).
 
 ## Goal
 
