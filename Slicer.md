@@ -18,11 +18,11 @@ Tracking epic: [#1](https://github.com/OpenHATOS/starstar/issues/1). Issues carr
 
 Each milestone's detailed plan is written when the milestone before it is done.
 
-| # | Milestone | Meta-issue | GitHub milestone | Work issues |
-|---|---|---|---|---|
-| I0 | Interim slicing and thumbnails (first) | [#70](https://github.com/OpenHATOS/starstar/issues/70) | [milestone](https://github.com/OpenHATOS/starstar/milestone/12) | 7 |
-| M0 | Conformance harness | [#2](https://github.com/OpenHATOS/starstar/issues/2) | [milestone](https://github.com/OpenHATOS/starstar/milestone/1) | 8 |
-| M0b | Kernel oracle and numerics | [#11](https://github.com/OpenHATOS/starstar/issues/11) | [milestone](https://github.com/OpenHATOS/starstar/milestone/2) | 3 |
+| # | Milestone | Meta-issue | GitHub milestone | Work issues | Status |
+|---|---|---|---|---|---|
+| I0 | Interim slicing and thumbnails (first) | [#70](https://github.com/OpenHATOS/starstar/issues/70) | [milestone](https://github.com/OpenHATOS/starstar/milestone/12) | 7 | done |
+| M0 | Conformance harness | [#2](https://github.com/OpenHATOS/starstar/issues/2) | [milestone](https://github.com/OpenHATOS/starstar/milestone/1) | 8 | done |
+| M0b | Kernel oracle and numerics | [#11](https://github.com/OpenHATOS/starstar/issues/11) | [milestone](https://github.com/OpenHATOS/starstar/milestone/2) | 3 | done |
 | M1 | Config and profiles | [#15](https://github.com/OpenHATOS/starstar/issues/15) | [milestone](https://github.com/OpenHATOS/starstar/milestone/3) | 5 |
 | M2 | Placeholder language and custom G-code | [#21](https://github.com/OpenHATOS/starstar/issues/21) | [milestone](https://github.com/OpenHATOS/starstar/milestone/4) | 2 |
 | M3 | Geometry kernel and mesh | [#24](https://github.com/OpenHATOS/starstar/issues/24) | [milestone](https://github.com/OpenHATOS/starstar/milestone/5) | 7 |
