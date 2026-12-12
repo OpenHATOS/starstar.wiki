@@ -23,14 +23,14 @@ Each milestone's detailed plan is written when the milestone before it is done.
 | I0 | Interim slicing and thumbnails (first) | [#70](https://github.com/OpenHATOS/starstar/issues/70) | [milestone](https://github.com/OpenHATOS/starstar/milestone/12) | 7 | done |
 | M0 | Conformance harness | [#2](https://github.com/OpenHATOS/starstar/issues/2) | [milestone](https://github.com/OpenHATOS/starstar/milestone/1) | 8 | done |
 | M0b | Kernel oracle and numerics | [#11](https://github.com/OpenHATOS/starstar/issues/11) | [milestone](https://github.com/OpenHATOS/starstar/milestone/2) | 3 | done |
-| M1 | Config and profiles | [#15](https://github.com/OpenHATOS/starstar/issues/15) | [milestone](https://github.com/OpenHATOS/starstar/milestone/3) | 5 |
-| M2 | Placeholder language and custom G-code | [#21](https://github.com/OpenHATOS/starstar/issues/21) | [milestone](https://github.com/OpenHATOS/starstar/milestone/4) | 2 |
-| M3 | Geometry kernel and mesh | [#24](https://github.com/OpenHATOS/starstar/issues/24) | [milestone](https://github.com/OpenHATOS/starstar/milestone/5) | 7 |
-| M4 | First vertical slice | [#32](https://github.com/OpenHATOS/starstar/issues/32) | [milestone](https://github.com/OpenHATOS/starstar/milestone/6) | 7 |
-| M5 | Time estimates and progress | [#40](https://github.com/OpenHATOS/starstar/issues/40) | [milestone](https://github.com/OpenHATOS/starstar/milestone/7) | 2 |
-| M6 | Full FFF feature set | [#43](https://github.com/OpenHATOS/starstar/issues/43) | [milestone](https://github.com/OpenHATOS/starstar/milestone/8) | 10 |
-| M7 | Placement, multiple objects and 3MF | [#54](https://github.com/OpenHATOS/starstar/issues/54) | [milestone](https://github.com/OpenHATOS/starstar/milestone/9) | 3 |
-| M8 | Supports | [#58](https://github.com/OpenHATOS/starstar/issues/58) | [milestone](https://github.com/OpenHATOS/starstar/milestone/10) | 2 |
-| M9 | Binary G-code and integration | [#61](https://github.com/OpenHATOS/starstar/issues/61) | [milestone](https://github.com/OpenHATOS/starstar/milestone/11) | 5 |
+| M1 | Config and profiles | [#15](https://github.com/OpenHATOS/starstar/issues/15) | [milestone](https://github.com/OpenHATOS/starstar/milestone/3) | 5 | |
+| M2 | Placeholder language and custom G-code | [#21](https://github.com/OpenHATOS/starstar/issues/21) | [milestone](https://github.com/OpenHATOS/starstar/milestone/4) | 2 | |
+| M3 | Geometry kernel and mesh | [#24](https://github.com/OpenHATOS/starstar/issues/24) | [milestone](https://github.com/OpenHATOS/starstar/milestone/5) | 7 | |
+| M4 | First vertical slice | [#32](https://github.com/OpenHATOS/starstar/issues/32) | [milestone](https://github.com/OpenHATOS/starstar/milestone/6) | 7 | |
+| M5 | Time estimates and progress | [#40](https://github.com/OpenHATOS/starstar/issues/40) | [milestone](https://github.com/OpenHATOS/starstar/milestone/7) | 2 | |
+| M6 | Full FFF feature set | [#43](https://github.com/OpenHATOS/starstar/issues/43) | [milestone](https://github.com/OpenHATOS/starstar/milestone/8) | 10 | |
+| M7 | Placement, multiple objects and 3MF | [#54](https://github.com/OpenHATOS/starstar/issues/54) | [milestone](https://github.com/OpenHATOS/starstar/milestone/9) | 3 | |
+| M8 | Supports | [#58](https://github.com/OpenHATOS/starstar/issues/58) | [milestone](https://github.com/OpenHATOS/starstar/milestone/10) | 2 | |
+| M9 | Binary G-code and integration | [#61](https://github.com/OpenHATOS/starstar/issues/61) | [milestone](https://github.com/OpenHATOS/starstar/milestone/11) | 5 | |
 
 Decisions made on 2026-12-11 are in the [[Slicer-Design#decisions-log|design's decisions log]]. Dev agents start from `docs/slicer-handoff.md` in the repository.
