@@ -1,28 +1,29 @@
 # Printer-initiated connections (push instead of poll)
 
-> Source of truth: `docs/printer-connect/README.md` in the repository. This wiki page is a copy.
+Starstar implements the Prusa Buddy Connect WebSocket protocol. A printer can
+initiate a connection to Starstar and push telemetry and events. Existing
+PrusaLink printers can continue using polling.
 
-Documentation for making Prusa printers send their data to Starstar, instead of
-Starstar polling PrusaLink.
+The implementation merged into `main` on December 12, 2026. It includes
+registration and pairing, telemetry, print and transfer controls, and file
+management. The merge includes simulated-printer tests. Operation on a real
+MK4 remains unverified. [PR #96](https://github.com/OpenHATOS/starstar/pull/96)
 
-The MK4 firmware already contains a client that connects out to a server and
-streams state ("Connect"). It can be pointed at any host with an INI file on a
-USB stick. Starstar needs to implement the server side of that protocol. No
-firmware change is required to start.
+For dashboard and CLI pairing, see the [provisioning guide](Printer-Connect-Provisioning#pair-with-starstar).
 
 | Document | Audience | Content |
 |---|---|---|
 | [`wire-protocol.md`](Printer-Connect-Wire-Protocol) | server developers | byte-exact protocol: registration, WebSocket handshake, framing, every message and command |
 | [`openapi.yaml`](Printer-Connect-OpenAPI) | server developers, tooling | OpenAPI 3.1 description of the endpoints and all message schemas |
 | [`provisioning.md`](Printer-Connect-Provisioning) | operators | INI file, TLS and certificate rules, token handling, limits |
-| [`implementation-guide.md`](Printer-Connect-Implementation-Guide) | server developers | where the code goes, how it maps onto `printers/*`, security, tests, order of work |
+| [`implementation-guide.md`](Printer-Connect-Implementation-Guide) | server developers | original design, implemented scope, and the hardware validation checklist |
 
 ## Scope and status
 
 * Source: Prusa-Firmware-Buddy tag `v8.0.3` (commit `7d9a6f1e1`), MK4 build.
   Files read: `src/connect/*`, `src/common/http/*`, `src/transfers/*`,
   `src/gui/screen_menu_connect.cpp`.
-* **Nothing here has been run against a real printer yet.** The "Unverified"
+* **Real-printer validation remains open.** The "Unverified"
   section of the wire protocol and the open questions in the implementation guide
   say what to confirm first.
 * The MK4 uses the WebSocket mode. The HTTP-only mode is documented for

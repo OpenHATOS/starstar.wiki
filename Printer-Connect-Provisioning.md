@@ -1,6 +1,6 @@
 # Pointing a printer at Starstar
 
-> Source of truth: `docs/printer-connect/provisioning.md` in the repository. This wiki page is a copy; part of the [[Printer-Connect]] project.
+Part of the [[Printer-Connect]] project.
 
 How to make a printer talk to Starstar instead of Prusa Connect, using only the
 settings the stock 8.0.3 firmware already has. Nothing here needs a custom
@@ -9,6 +9,22 @@ firmware build. Protocol detail is in [`wire-protocol.md`](Printer-Connect-Wire-
 Source: `src/connect/marlin_printer.cpp`, `src/connect/tls/tls.cpp`,
 `src/connect/connection_cache.cpp`, `src/gui/screen_menu_connect.cpp`
 (firmware `v8.0.3`). Not yet exercised on a real printer.
+
+## Pair with Starstar
+
+Point the printer at your Starstar server using the INI settings below. Enable
+Connect and choose **Register** on the printer. A Starstar admin can open
+**Add Connect printer** on the dashboard and scan the QR code or enter the
+displayed code. The CLI accepts the same code.
+
+```sh
+starstar printer claim ABC23456 --name office-mk4
+```
+
+An admin with the full 50-character printer fingerprint can also generate an
+INI with a token using `starstar printer connect-config`. See the
+[CLI pairing instructions](https://github.com/OpenHATOS/starstar/blob/main/skills/starstar/SKILL.md#pair-a-printer-that-pushes-to-starstar)
+and [PR #96](https://github.com/OpenHATOS/starstar/pull/96).
 
 ## 1. What the printer stores
 

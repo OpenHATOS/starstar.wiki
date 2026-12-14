@@ -1,17 +1,16 @@
 # Implementation guide: printers push to Starstar
 
-> Source of truth: `docs/printer-connect/implementation-guide.md` in the repository. This wiki page is a copy; part of the [[Printer-Connect]] project.
+The design below records the original implementation plan. The server code lives
+under [`crates/api/src/connect/`](https://github.com/OpenHATOS/starstar/tree/main/crates/api/src/connect),
+with simulated-printer tests under [`crates/api/tests/connect/`](https://github.com/OpenHATOS/starstar/tree/main/crates/api/tests/connect).
+Use the merged code for current behavior. [PR #96](https://github.com/OpenHATOS/starstar/pull/96)
 
-For Starstar developers. Read [`wire-protocol.md`](Printer-Connect-Wire-Protocol) first. This
-page says where the work goes in the code, in what order, and how to test it.
+Read the [wire protocol](Printer-Connect-Wire-Protocol) for protocol details and
+see the [hardware checklist](#8-testing) for validation still to be done.
 
-The code references are to the Starstar tree at the time of writing
-(`crates/api/src/printers/*`, `routes/*`, `store.rs`). Re-check names before you
-start.
+## 1. Original design
 
-## 1. What changes
-
-Today Starstar **polls**: every operation in `printers/*` takes a
+Before Printer Connect, Starstar **polled**: every operation in `printers/*` takes a
 `StoredPrinter`, builds a `PrusaLinkClient` from its host and password, and
 calls the printer over HTTP Digest.
 
@@ -244,7 +243,7 @@ the stick must be inserted (`INFO.storages` non-empty).
    * Download a 100 KB and a 50 MB file; pull the network cable mid-way.
    * Wrong token, wrong fingerprint, bad certificate: confirm the on-screen error.
 
-## 9. Order of work
+## 9. Original order of work
 
 | Step | Deliverable | Done when |
 |---|---|---|
@@ -260,7 +259,7 @@ Update `skills/starstar/` (`SKILL.md`, `references/commands.md`,
 `references/mcp.md`) whenever a CLI command, flag or MCP tool changes, as the
 repository's `AGENTS.md` requires.
 
-## 10. Open questions
+## 10. Original design questions
 
 * Does a real MK4 send everything the firmware code says it does? (Capture.)
 * Does an MK4S or MK3.9 report a different `printer_type`? Starstar's own
