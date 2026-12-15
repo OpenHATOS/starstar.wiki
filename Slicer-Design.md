@@ -37,9 +37,10 @@ G-code as the pinned PrusaSlicer from the same model and the same profiles.
   A CLI flag writes PrusaSlicer's string instead. Line 1 is masked, so this
   does not affect conformance. A test print on real printers checks the
   default (issue #78).
-- **Platform:** x86_64 Linux. Conformance runs in a container whose glibc
-  matches the reference runtime (2.42) until a libm probe test shows that
-  the host glibc gives the same results.
+- **Platform:** x86_64 Linux. Conformance runs on the host: the 2026-12-11
+  libm parity probe showed identical bit patterns on the reference glibc 2.42
+  and host glibc 2.44 (`libm.json`). Keep a pinned container in reserve for
+  new inputs that differ.
 
 ## Scope
 
@@ -71,13 +72,13 @@ editing. Each can be added later as a new corpus suite.
 
 ## Architecture
 
-New workspace crates under `crates/slicer/`. A crate boundary is placed
+New workspace crates under `crates/slicer-*`. A crate boundary is placed
 wherever a milestone can be gated on its own.
 
 | Crate | Role | Translated from |
 |---|---|---|
 | `starstar-slicer-conformance` (`crates/slicer-conformance`) | Fixture corpus, reference runner, normalizer, section diff, reports. Test and dev tooling only | (new) |
-| `starstar-slicer-geom` | `coord_t` = `i64` scaled by `SCALING_FACTOR = 0.000001`, points, polygons, ExPolygons, Clipper 6.4.2 (with Z), Clipper2, Voronoi, libstdc++-compatible `sort` | `libslic3r` geometry, `src/clipper`, Clipper2, Boost.Polygon |
+| `starstar-slicer-geom` | `coord_t` = `i32` (`int32_t`, the live typedef), scaled by `SCALING_FACTOR = 0.000001`, points, polygons, ExPolygons, bundled Clipper 6.4.2 (non-Z `Slic3r::ClipperLib` and Z `clipper_z`), Voronoi, libstdc++-compatible `sort`. Clipper2 is not in the 2.9.7 build | `libslic3r` geometry, `src/clipper`, Boost.Polygon |
 | `starstar-slicer-config` | Option schema (595 options), values, INI serialization, vendor bundle, preset inheritance and compatibility, flat config, placeholder language | `PrintConfig`, `Config`, `Preset*`, `PlaceholderParser` |
 | `starstar-slicer-mesh` | STL/OBJ/3MF loading, admesh repair, transforms, convex hull, mesh slicing | `Format/`, `admesh`, `TriangleMesh*` |
 | `starstar-slicer-core` | Print, PrintObject, layers, regions, perimeters, Arachne, fills, supports, skirt/brim, arrange | `Print*`, `Layer*`, `Perimeter*`, `Arachne/`, `Fill/`, `Support/`, arrange |
@@ -155,6 +156,7 @@ cases are in `corpus/manifest.toml`.
 | `infill` | primitives | MK4IS default | each `fill_pattern` × density 15%/40%/100%; `top_fill_pattern` and `bottom_fill_pattern` | core |
 | `features` | primitives + upstream test models | MK4IS, MK4S, MINIIS defaults | bridges, overhangs, ironing, brim, skirt, fuzzy skin, spiral vase, arc fitting off and on, z-hop types, avoid crossing perimeters | core |
 | `supports` | overhang models | MK4IS default | snug, grid, organic; `support_material_auto` | core |
+| `vertical-slice` | cube-12mm, box-20 | MK4IS default | single-object `--dont-arrange` classic perimeter + rectilinear infill baseline (M4 `--mask no-estimates`, M5 strict) | core |
 | `placement` | 1–4 objects | MK4IS default | default arrange; `--dont-arrange`; `--center`; sequential printing | core |
 | `binary` | smoke models | each printer's default | `binary_gcode = 1` | core |
 | `fleet` | `prints/**/*.stl` and real parts | the profiles used for each print | none | extended |
@@ -177,14 +179,14 @@ finished, so that the plan can use what the harness found.
 | 0 | Conformance harness and corpus | `check --candidate reference` passes 100%; `verify-reference` reproduces every hash |
 | 0b | C++ kernel oracle (container build of 2.9.7) and libm probe | Oracle records for Clipper, slicing, Voronoi and libm; glibc decision recorded |
 | 1 | Config: schema, values, INI, bundle, presets, compatibility | `--save` output identical for all `config-sweep` cases; `config` section identical in both entry modes |
-| 2 | Placeholder language and custom G-code | `start_gcode` and `end_gcode` sections identical in `placeholder` and `smoke` |
-| 3 | Geometry kernel and mesh: Clipper, Clipper2, Voronoi, admesh, mesh slicing | All oracle kernel records match |
-| 4 | First vertical slice: classic perimeters, rectilinear infill, shells, writer, cooling, `--dont-arrange` | `smoke` and `perimeters`(classic) layers identical with `M73` masked |
-| 5 | GCodeProcessor: estimates, `M73`, stats | `smoke` strict |
-| 6 | Arachne, seams, all fill patterns, bridges, overhangs, ironing, skirt/brim, travel | `perimeters`, `infill`, `features` strict |
-| 7 | Arrange, multiple objects, sequential printing, 3MF input | `placement` strict |
-| 8 | Traditional supports, then organic supports (OpenVDB) | `supports` strict |
-| 9 | Binary G-code writer; `starstar slice`, API and MCP; skill docs | `binary` passes; `config-sweep`, `flat-sweep` and `fleet` strict: **done** |
+| 2 | Placeholder language and custom G-code | Full `start_gcode` and `end_gcode` templates of every `smoke` and `placeholder` case expanded by the library equal the golden sections with `M73` lines removed; upstream placeholder tests pass (`cargo test`, #102). Section-level check (`check --sections start_gcode,end_gcode`) moves to M7 |
+| 3 | Geometry kernel and mesh: Clipper 6.4.2, Voronoi, admesh, mesh slicing | Every M3 oracle record matches: Clipper boolean and offset, mesh slicing, libstdc++ `sort`, `nth_element` and `unordered_map`, Voronoi, admesh repair, and `slice_model` across all corpus models (`kernels.json`, `mesh-kernels.json.zst`). Clipper2 is not in the 2.9.7 build. `fill-kernels.json` belongs to M6 |
+| 4 | First vertical slice: classic perimeters, rectilinear infill, shells, writer, cooling, `--dont-arrange` | `vertical-slice` layers identical with `M73` masked (`--mask no-estimates`) |
+| 5 | GCodeProcessor: estimates, `M73`, stats | `vertical-slice` passes the strict gate (full file, only line 1 masked) |
+| 6 | Arachne, seams, all fill patterns, bridges, overhangs, ironing, skirt/brim, travel | `perimeters`, `infill` and `features` pass strict, and the oracle fill and Arachne wall records (`fill-kernels.json`) match |
+| 7 | Arrange, multiple objects, sequential printing, 3MF input | `placement`, `smoke` and `placeholder` pass strict (including the `start_gcode`/`end_gcode` section check moved from M2) |
+| 8 | Traditional supports, then organic supports (OpenVDB) | `supports` passes strict (while organic supports use the PrusaSlicer fallback #60, organic cases are left out of the gate and tracked in #60) |
+| 9 | Binary G-code writer; `starstar slice`, API and MCP; skill docs | `binary` suite passes; `config-sweep`, `flat-sweep` and `fleet` pass strict: **done** |
 
 ## Risks
 
@@ -192,9 +194,10 @@ finished, so that the plan can use what the harness found.
    person-years, not months. The milestone gates keep the work measurable
    and give a usable subset early (milestone 6 covers most everyday prints
    without supports).
-2. **libm parity.** If host and reference glibc differ, conformance must
-   run in a pinned container, and users on other systems may get slightly
-   different (still valid) output. Milestone 0b decides this.
+2. **libm parity.** Resolved in M0b (2026-12-11): the parity probe showed
+   identical bit patterns on host glibc 2.44 and reference glibc 2.42, so
+   conformance runs on the host. Keep the pinned-container option in reserve
+   for new inputs that differ.
 3. **Organic supports** use OpenVDB voxel operations. Matching them bit for
    bit may cost as much as the rest of milestone 8. Fallback (accepted
    2026-12-11): ship traditional supports first and keep calling the
@@ -217,3 +220,24 @@ finished, so that the plan can use what the harness found.
 - An interim milestone (I0) comes first: `starstar slice` wraps the local PrusaSlicer CLI (CLI only; no API/MCP slicing before M9), and thumbnails are added in the CLI and in the API (upload hook and backfill). Its plan lives only in the wiki.
 - Research files live in `/mnt/storage/projects/starstar-slicer-research/`.
 - Leftover slicer milestones and labels in the archived `hatchertechnology/starstar` stay.
+
+2026-12-11: libm parity probe (11 functions, 173 calls, recorded in
+`crates/slicer-conformance/corpus/oracle/libm.json`) gives identical bit
+patterns on the reference glibc 2.42 and the host glibc 2.44. Decision: the
+conformance suite can run on the host; keep the pinned-container option in
+reserve for new inputs that differ.
+
+2026-12-12: M3 corrections, verified against the pinned `version_2.9.7` tree:
+
+- `coord_t` is `i32`. The live `using coord_t = int32_t` in
+  `libslic3r.h:57` is the reference; the earlier `i64` in this design was a
+  documentation error and is amended. Cross products stay `i64`.
+- Clipper2 is not part of the 2.9.7 build: `SLIC3R_USE_CLIPPER2` is commented
+  out in `ClipperUtils.hpp`, no Clipper2 source is in the tree, and no
+  `kernels.json` case uses it. Issue #28 closes as not applicable; reopen only
+  if a re-baseline ships sources built with that define.
+- The M3 gate is a Rust dispatch of `kernels.json` and `mesh-kernels.json.zst`,
+  not the C++ replay in `check-kernels.sh` and not a `starstar-conformance check`
+  G-code section.
+- `std::nth_element` has no call site in 2.9.7 `src/`; only `std::sort`
+  compatibility is ported (and `std::unordered_map` iteration order).

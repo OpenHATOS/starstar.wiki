@@ -1,6 +1,6 @@
 # M2 plan: placeholder language and custom G-code
 
-> Status: in progress. Source of truth for the M2 test-first plan.
+> Status: done (#21 closed via #102 / PR #117). Source of truth for the M2 test-first plan.
 
 ## Goal
 
@@ -32,30 +32,17 @@ same variables at every expansion point.
    matrix placeholder expressions and the five language fixtures, plus a
    recorded oracle of the expanded template text for the nine gate cases.
 
-## Gate status
+## Gate
 
-The milestone gate remains:
+The full `start_gcode` and `end_gcode` templates of every `smoke` and
+`placeholder` case, expanded by the library with the variables the reference
+used, equal the golden sections with `M73` lines removed (`cargo test`,
+`crates/slicer-conformance/tests/custom_gcode_goldens.rs`, #102); the
+upstream placeholder tests pass.
 
-```text
-starstar-conformance check --candidate <binary> \
-  --sections start_gcode,end_gcode \
-  --filter '^(placeholder|smoke)/'
-```
-
-It compares the whole section, not the expanded template. The `placeholder`
-cases splice `M73` lines from the time estimator into the start and end
-templates, and the end section also contains `M73 P100`/`M73 Q100` and the
-`; objects_info = {...}` line from default arrange. The smoke cases depend on
-arrange for the polygon coordinates. The gate therefore cannot pass before:
-
-- #39 provides the `starstar-slicer` binary the harness runs as candidate,
-- #36 provides the file skeleton and the `objects_info` line,
-- #33 and M3 provide real first-layer extents and layer Z,
-- #40/M5 places `M73` on the same lines,
-- M7 default arrange produces the smoke polygons.
-
-#23 is the library half. Do not close #21 or the M2 milestone off the
-library oracle; close them only when the command above exits 0.
+The section-level CLI check (`starstar-conformance check --sections start_gcode,end_gcode --filter '^(placeholder|smoke)/'`)
+moved to the M7 gate (2026-12-14), because full-section output requires the
+`starstar-slicer` binary, layers, `M73`, and default arrange.
 
 ## Corpus notes
 
